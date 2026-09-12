@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Gerador paramétrico 3D para laboratório maker, com prévia interativa e exportação OpenSCAD.">
+    <title>Gerador Paramétrico 3D - NuRIA</title>
+    <link rel="stylesheet" href="style.css?v=0.1.0">
+
+    <script type="importmap">
+    {
+        "imports": {
+            "three": "https://cdn.jsdelivr.net/npm/three@0.180.0/build/three.module.js",
+            "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.180.0/examples/jsm/"
+        }
+    }
+    </script>
+</head>
+<body>
+<main class="app-shell">
+    <header class="cabecalho">
+        <div>
+            <p class="eyebrow">NuRIA · Laboratório Maker</p>
+            <h1>Gerador Paramétrico 3D</h1>
+            <p class="subtitulo">
+                Ajuste as dimensões, visualize o modelo em 3D e baixe o arquivo OpenSCAD.
+            </p>
+        </div>
+        <div class="cabecalho-status">
+            <span id="statusApp" class="status-pill">Pronto</span>
+            <span id="versaoApp" class="versao">v0.1.0</span>
+        </div>
+    </header>
+
+    <section class="workspace">
+        <div class="painel-preview">
+            <div class="painel-titulo">
+                <div>
+                    <h2>Prévia 3D</h2>
+                    <p>Arraste para girar · roda do mouse para zoom · botão direito para mover</p>
+                </div>
+                <button id="resetCamera" type="button" class="botao-secundario">Reenquadrar</button>
+            </div>
+
+            <div id="viewport" class="viewport" aria-label="Prévia tridimensional do modelo"></div>
+
+            <div class="modelo-info">
+                <div>
+                    <span>Modelo</span>
+                    <strong id="nomeModeloResumo">Bloco</strong>
+                </div>
+                <div>
+                    <span>Dimensões externas</span>
+                    <strong id="dimensoesResumo">40 × 30 × 10 mm</strong>
+                </div>
+                <div>
+                    <span>Volume geométrico</span>
+                    <strong id="volumeResumo">12,0 cm³</strong>
+                </div>
+            </div>
+        </div>
+
+        <aside class="painel-controles">
+            <div class="secao-controles">
+                <label for="tipoModelo" class="label-principal">Forma paramétrica</label>
+                <select id="tipoModelo">
+                    <option value="bloco" selected>Bloco / paralelepípedo</option>
+                    <option value="cilindro">Cilindro</option>
+                    <option value="tubo">Tubo / bucha</option>
+                    <option value="caixa">Caixa aberta</option>
+                </select>
+                <p id="descricaoModelo" class="ajuda"></p>
+            </div>
+
+            <div class="separador">Dimensões</div>
+            <div id="parametros" class="parametros"></div>
+
+            <div class="acoes">
+                <button id="restaurarPadrao" type="button" class="botao-secundario">Restaurar padrão</button>
+                <button id="baixarScad" type="button" class="botao-principal">Baixar .SCAD</button>
+            </div>
+
+            <details class="codigo-box">
+                <summary>Ver código OpenSCAD</summary>
+                <pre id="codigoScad"></pre>
+            </details>
+        </aside>
+    </section>
+
+    <section class="nota-etapa">
+        <strong>Etapa atual:</strong>
+        esta versão valida a interface paramétrica, a prévia 3D e a geração do código OpenSCAD.
+        Na próxima etapa o OpenSCAD WebAssembly será conectado para gerar o STL no navegador usando o próprio código como fonte da geometria.
+    </section>
+
+    <footer class="rodape">
+        <span>NuRIA — Núcleo de Pesquisas em Robótica e IA</span>
+        <span>Gerador Paramétrico 3D <strong>v0.1.0</strong></span>
+    </footer>
+</main>
+
+<script type="module" src="script.js?v=0.1.0"></script>
+</body>
+</html>
