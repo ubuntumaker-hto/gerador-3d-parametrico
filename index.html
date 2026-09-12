@@ -3,9 +3,9 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta name="description" content="Gerador paramétrico 3D para laboratório maker, com prévia interativa e exportação OpenSCAD.">
+    <meta name="description" content="Gerador paramétrico 3D para laboratório maker, com prévia instantânea em Three.js e exportação STL sob demanda via OpenSCAD WebAssembly.">
     <title>Gerador Paramétrico 3D - NuRIA</title>
-    <link rel="stylesheet" href="style.css?v=0.1.0">
+    <link rel="stylesheet" href="style.css?v=0.4.2">
 
     <script type="importmap">
     {
@@ -23,12 +23,12 @@
             <p class="eyebrow">NuRIA · Laboratório Maker</p>
             <h1>Gerador Paramétrico 3D</h1>
             <p class="subtitulo">
-                Ajuste as dimensões, visualize o modelo em 3D e baixe o arquivo OpenSCAD.
+                Escolha uma forma, ajuste as dimensões e acompanhe a prévia instantaneamente. O STL é calculado somente quando você solicitar a exportação.
             </p>
         </div>
         <div class="cabecalho-status">
-            <span id="statusApp" class="status-pill">Pronto</span>
-            <span id="versaoApp" class="versao">v0.1.0</span>
+            <span id="statusApp" class="status-pill ok">Pronto</span>
+            <span id="versaoApp" class="versao">v0.4.2</span>
         </div>
     </header>
 
@@ -37,7 +37,7 @@
             <div class="painel-titulo">
                 <div>
                     <h2>Prévia 3D</h2>
-                    <p>Arraste para girar · roda do mouse para zoom · botão direito para mover</p>
+                    <p>Three.js · arraste para girar · roda do mouse para zoom · botão direito para mover</p>
                 </div>
                 <button id="resetCamera" type="button" class="botao-secundario">Reenquadrar</button>
             </div>
@@ -63,9 +63,13 @@
         <aside class="painel-controles">
             <div class="secao-controles">
                 <label for="tipoModelo" class="label-principal">Forma paramétrica</label>
-                <select id="tipoModelo">
+                <select id="tipoModelo" autocomplete="off">
                     <option value="bloco" selected>Bloco / paralelepípedo</option>
                     <option value="cilindro">Cilindro</option>
+                    <option value="esfera">Esfera</option>
+                    <option value="cone">Cone / tronco de cone</option>
+                    <option value="prisma">Prisma regular</option>
+                    <option value="piramide">Pirâmide regular</option>
                     <option value="tubo">Tubo / bucha</option>
                     <option value="caixa">Caixa aberta</option>
                 </select>
@@ -75,30 +79,45 @@
             <div class="separador">Dimensões</div>
             <div id="parametros" class="parametros"></div>
 
-            <div class="acoes">
-                <button id="restaurarPadrao" type="button" class="botao-secundario">Restaurar padrão</button>
-                <button id="baixarScad" type="button" class="botao-principal">Baixar .SCAD</button>
+            <div class="separador">Exportação</div>
+            <div class="exportacao-box" aria-live="polite">
+                <div>
+                    <span>Arquivo</span>
+                    <strong id="nomeArquivoStl">—</strong>
+                </div>
+                <div>
+                    <span>Estado do STL</span>
+                    <strong id="statusStl">Ainda não gerado</strong>
+                </div>
+                <div>
+                    <span>Validação</span>
+                    <strong id="validacaoStl">—</strong>
+                </div>
             </div>
 
-            <details class="codigo-box">
-                <summary>Ver código OpenSCAD</summary>
-                <pre id="codigoScad"></pre>
-            </details>
+            <div class="acoes acoes-principais">
+                <button id="restaurarPadrao" type="button" class="botao-secundario">Restaurar padrão</button>
+                <button id="gerarStl" type="button" class="botao-principal">Gerar STL</button>
+            </div>
+            <button id="baixarStl" type="button" class="botao-download" disabled>Baixar STL</button>
+
+            <p class="nota-exportacao">
+                A prévia permanece em Three.js. O OpenSCAD é carregado somente ao pressionar <strong>Gerar STL</strong>.
+            </p>
         </aside>
     </section>
 
     <section class="nota-etapa">
-        <strong>Etapa atual:</strong>
-        esta versão valida a interface paramétrica, a prévia 3D e a geração do código OpenSCAD.
-        Na próxima etapa o OpenSCAD WebAssembly será conectado para gerar o STL no navegador usando o próprio código como fonte da geometria.
+        <strong>Arquitetura desta versão:</strong>
+        Three.js cuida da edição e da prévia em tempo real. Na exportação, os mesmos parâmetros são convertidos internamente para OpenSCAD e o STL é gerado em segundo plano no navegador.
     </section>
 
     <footer class="rodape">
         <span>NuRIA — Núcleo de Pesquisas em Robótica e IA</span>
-        <span>Gerador Paramétrico 3D <strong>v0.1.0</strong></span>
+        <span>Gerador Paramétrico 3D <strong>v0.4.2</strong></span>
     </footer>
 </main>
 
-<script type="module" src="script.js?v=0.1.0"></script>
+<script type="module" src="script.js?v=0.4.2"></script>
 </body>
 </html>

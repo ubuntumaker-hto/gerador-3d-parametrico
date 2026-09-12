@@ -1,30 +1,30 @@
-# Gerador Paramétrico 3D - NuRIA
+# Gerador Paramétrico 3D — NuRIA v0.4.2
 
-Versão inicial para validação do fluxo de um gerador paramétrico 3D voltado a laboratório Maker.
+Versão com arquitetura híbrida:
 
-## Versão
+- **Three.js** gera a prévia 3D instantaneamente enquanto os parâmetros são alterados.
+- **OpenSCAD WebAssembly** não participa da prévia.
+- O OpenSCAD é carregado somente quando o usuário pressiona **Gerar STL**.
+- Depois de gerar, o STL é validado automaticamente por dimensões e número de triângulos.
+- O botão **Baixar STL** só é liberado para o mesmo conjunto de parâmetros que foi efetivamente gerado.
+- O modelo selecionado e a geometria exibida são sincronizados também quando o navegador restaura campos após recarregar/voltar para a página.
 
-v0.1.0
+## Formas disponíveis
 
-## O que já funciona
+- Bloco / paralelepípedo
+- Cilindro
+- Esfera
+- Cone / tronco de cone
+- Prisma regular de 3 a 12 lados
+- Pirâmide regular de 3 a 12 lados
+- Tubo / bucha
+- Caixa aberta
 
-- prévia 3D interativa com Three.js;
-- controles sincronizados por slider e entrada numérica;
-- quatro modelos paramétricos iniciais:
-  - bloco / paralelepípedo;
-  - cilindro;
-  - tubo / bucha;
-  - caixa aberta;
-- atualização instantânea da geometria;
-- cálculo aproximado do volume geométrico;
-- geração de código OpenSCAD;
-- download do arquivo `.scad`;
-- interface responsiva;
-- número da versão exibido discretamente na tela.
+Todas as formas são atualizadas automaticamente na prévia Three.js. O STL continua sendo produzido apenas sob demanda.
 
 ## Teste local
 
-Na pasta do projeto, execute:
+No terminal, entre na pasta e execute:
 
 ```bash
 python3 -m http.server 8004 > servidor.log 2>&1 &
@@ -36,23 +36,25 @@ Depois abra:
 http://localhost:8004
 ```
 
-Para encerrar o servidor:
+A internet é necessária para carregar Three.js e, apenas no momento da exportação, o pacote OpenSCAD WebAssembly.
 
-```bash
-pkill -f "http.server 8004"
-```
+## Teste recomendado
 
-## Arquitetura desta versão
+1. Troque entre todas as formas e confirme que o nome escolhido corresponde imediatamente à prévia.
+2. Teste **Caixa aberta** e confirme visualmente que a cavidade aparece desde o início.
+3. Teste **Prisma regular** mudando o número de lados de 3 até 12.
+4. Teste **Cone / tronco de cone** com topo em 0 mm e depois com um valor maior que zero.
+5. Só então pressione **Gerar STL** e valide o arquivo em seu slicer.
 
-Nesta primeira versão, o OpenSCAD é usado como formato paramétrico de saída. A prévia é reconstruída no navegador com Three.js para validar a interface, os parâmetros e as regras geométricas.
 
-A próxima etapa prevista é integrar o `openscad-wasm` oficial para que:
+## Correção v0.4.2
 
-1. o código OpenSCAD seja a fonte única da geometria;
-2. o navegador gere a malha por WebAssembly;
-3. a mesma malha seja mostrada no Three.js;
-4. o usuário possa baixar STL diretamente.
+Prismas e pirâmides agora são construídos com a base paralela ao plano XY e apoiada em Z=0. A orientação do polígono é aplicada diretamente à geometria, evitando a composição de rotações no Mesh que inclinava a prévia. A exportação OpenSCAD/STL já permanecia orientada em Z e foi mantida.
 
-## Dependência externa
 
-A prévia 3D usa Three.js 0.180.0 via jsDelivr.
+## Correção v0.4.2
+
+A exportação STL passou a usar uma instância nova do OpenSCAD WebAssembly em cada geração.
+O worker é encerrado após sucesso ou erro e recriado somente no próximo clique em **Gerar STL**.
+Isso evita reutilizar o `callMain()` do runtime Emscripten/OpenSCAD entre duas exportações consecutivas.
+A prévia continua sendo feita exclusivamente pelo Three.js.

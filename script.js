@@ -1,44 +1,78 @@
 import * as THREE from "three";
 import { OrbitControls } from "three/addons/controls/OrbitControls.js";
 
-const VERSAO = "0.1.0";
+const VERSAO = "0.4.2";
 
 const modelos = {
     bloco: {
         nome: "Bloco",
         descricao: "Paralelepípedo maciço. Útil para bases, calços, apoios e peças simples.",
         parametros: [
-            { id: "largura", nome: "Largura", ajuda: "Eixo X", min: 5, max: 200, step: 1, valor: 40 },
-            { id: "profundidade", nome: "Profundidade", ajuda: "Eixo Y", min: 5, max: 200, step: 1, valor: 30 },
-            { id: "altura", nome: "Altura", ajuda: "Eixo Z", min: 1, max: 100, step: 1, valor: 10 }
+            { id: "largura", nome: "Largura", ajuda: "Eixo X", min: 5, max: 200, step: 1, valor: 40, unidade: "mm" },
+            { id: "profundidade", nome: "Profundidade", ajuda: "Eixo Y", min: 5, max: 200, step: 1, valor: 30, unidade: "mm" },
+            { id: "altura", nome: "Altura", ajuda: "Eixo Z", min: 1, max: 100, step: 1, valor: 10, unidade: "mm" }
         ]
     },
     cilindro: {
         nome: "Cilindro",
         descricao: "Cilindro maciço para pinos, bases circulares, rodas simples e espaçadores sem furo.",
         parametros: [
-            { id: "diametro", nome: "Diâmetro", ajuda: "Diâmetro externo", min: 3, max: 150, step: 1, valor: 30 },
-            { id: "altura", nome: "Altura", ajuda: "Eixo Z", min: 1, max: 100, step: 1, valor: 15 }
+            { id: "diametro", nome: "Diâmetro", ajuda: "Diâmetro externo", min: 3, max: 150, step: 1, valor: 30, unidade: "mm" },
+            { id: "altura", nome: "Altura", ajuda: "Eixo Z", min: 1, max: 100, step: 1, valor: 15, unidade: "mm" }
+        ]
+    },
+    esfera: {
+        nome: "Esfera",
+        descricao: "Esfera maciça para puxadores, articulações, volumes decorativos e protótipos geométricos.",
+        parametros: [
+            { id: "diametro", nome: "Diâmetro", ajuda: "Diâmetro total", min: 5, max: 150, step: 1, valor: 30, unidade: "mm" }
+        ]
+    },
+    cone: {
+        nome: "Cone / tronco de cone",
+        descricao: "Cone quando o topo é zero; com diâmetro superior maior que zero, gera um tronco de cone.",
+        parametros: [
+            { id: "diametroBase", nome: "Diâmetro da base", ajuda: "Base inferior", min: 5, max: 180, step: 1, valor: 40, unidade: "mm" },
+            { id: "diametroTopo", nome: "Diâmetro do topo", ajuda: "0 mm = cone", min: 0, max: 180, step: 1, valor: 0, unidade: "mm" },
+            { id: "altura", nome: "Altura", ajuda: "Eixo Z", min: 2, max: 150, step: 1, valor: 40, unidade: "mm" }
+        ]
+    },
+    prisma: {
+        nome: "Prisma regular",
+        descricao: "Prisma de base poligonal regular. Escolha de 3 a 12 lados para criar prismas triangulares, hexagonais e outros.",
+        parametros: [
+            { id: "lados", nome: "Número de lados", ajuda: "Polígono da base", min: 3, max: 12, step: 1, valor: 6, unidade: "lados" },
+            { id: "diametro", nome: "Diâmetro externo", ajuda: "Entre vértices opostos", min: 5, max: 180, step: 1, valor: 40, unidade: "mm" },
+            { id: "altura", nome: "Altura", ajuda: "Eixo Z", min: 1, max: 150, step: 1, valor: 20, unidade: "mm" }
+        ]
+    },
+    piramide: {
+        nome: "Pirâmide regular",
+        descricao: "Pirâmide de base regular. O número de lados define a forma da base.",
+        parametros: [
+            { id: "lados", nome: "Número de lados", ajuda: "Polígono da base", min: 3, max: 12, step: 1, valor: 4, unidade: "lados" },
+            { id: "diametroBase", nome: "Diâmetro da base", ajuda: "Entre vértices opostos", min: 5, max: 180, step: 1, valor: 50, unidade: "mm" },
+            { id: "altura", nome: "Altura", ajuda: "Eixo Z", min: 2, max: 180, step: 1, valor: 50, unidade: "mm" }
         ]
     },
     tubo: {
         nome: "Tubo / bucha",
         descricao: "Cilindro vazado. Útil para buchas, espaçadores, anéis e arruelas espessas.",
         parametros: [
-            { id: "diametroExterno", nome: "Diâmetro externo", ajuda: "Diâmetro total da peça", min: 5, max: 150, step: 0.5, valor: 24 },
-            { id: "diametroInterno", nome: "Diâmetro interno", ajuda: "Diâmetro do furo", min: 1, max: 140, step: 0.5, valor: 10 },
-            { id: "altura", nome: "Altura", ajuda: "Eixo Z", min: 1, max: 100, step: 0.5, valor: 12 }
+            { id: "diametroExterno", nome: "Diâmetro externo", ajuda: "Diâmetro total da peça", min: 5, max: 150, step: 0.5, valor: 24, unidade: "mm" },
+            { id: "diametroInterno", nome: "Diâmetro interno", ajuda: "Diâmetro do furo", min: 1, max: 140, step: 0.5, valor: 10, unidade: "mm" },
+            { id: "altura", nome: "Altura", ajuda: "Eixo Z", min: 1, max: 100, step: 0.5, valor: 12, unidade: "mm" }
         ]
     },
     caixa: {
         nome: "Caixa aberta",
         descricao: "Caixa retangular sem tampa, com parede e fundo parametrizados.",
         parametros: [
-            { id: "largura", nome: "Largura externa", ajuda: "Eixo X", min: 20, max: 250, step: 1, valor: 80 },
-            { id: "profundidade", nome: "Profundidade externa", ajuda: "Eixo Y", min: 20, max: 250, step: 1, valor: 60 },
-            { id: "altura", nome: "Altura externa", ajuda: "Eixo Z", min: 10, max: 150, step: 1, valor: 30 },
-            { id: "parede", nome: "Espessura da parede", ajuda: "Laterais", min: 0.8, max: 10, step: 0.2, valor: 2 },
-            { id: "fundo", nome: "Espessura do fundo", ajuda: "Base da caixa", min: 0.8, max: 10, step: 0.2, valor: 2 }
+            { id: "largura", nome: "Largura externa", ajuda: "Eixo X", min: 20, max: 250, step: 1, valor: 80, unidade: "mm" },
+            { id: "profundidade", nome: "Profundidade externa", ajuda: "Eixo Y", min: 20, max: 250, step: 1, valor: 60, unidade: "mm" },
+            { id: "altura", nome: "Altura externa", ajuda: "Eixo Z", min: 10, max: 150, step: 1, valor: 30, unidade: "mm" },
+            { id: "parede", nome: "Espessura da parede", ajuda: "Laterais", min: 0.8, max: 10, step: 0.2, valor: 2, unidade: "mm" },
+            { id: "fundo", nome: "Espessura do fundo", ajuda: "Base da caixa", min: 0.8, max: 10, step: 0.2, valor: 2, unidade: "mm" }
         ]
     }
 };
@@ -48,20 +82,35 @@ const dom = {
     tipoModelo: document.getElementById("tipoModelo"),
     parametros: document.getElementById("parametros"),
     descricaoModelo: document.getElementById("descricaoModelo"),
-    codigoScad: document.getElementById("codigoScad"),
     nomeModeloResumo: document.getElementById("nomeModeloResumo"),
     dimensoesResumo: document.getElementById("dimensoesResumo"),
     volumeResumo: document.getElementById("volumeResumo"),
-    baixarScad: document.getElementById("baixarScad"),
     restaurarPadrao: document.getElementById("restaurarPadrao"),
     resetCamera: document.getElementById("resetCamera"),
+    gerarStl: document.getElementById("gerarStl"),
+    baixarStl: document.getElementById("baixarStl"),
+    nomeArquivoStl: document.getElementById("nomeArquivoStl"),
+    statusStl: document.getElementById("statusStl"),
+    validacaoStl: document.getElementById("validacaoStl"),
     versaoApp: document.getElementById("versaoApp"),
     statusApp: document.getElementById("statusApp")
 };
 
-let tipoAtual = "bloco";
+let tipoAtual = modelos[dom.tipoModelo.value] ? dom.tipoModelo.value : "bloco";
 let valores = {};
 let objetoAtual = null;
+let workerOpenSCAD = null;
+let workerPronto = false;
+let geracaoEmAndamento = false;
+let contadorGeracoes = 0;
+let solicitacaoAtual = null;
+let stlAtual = null;
+let assinaturaStlAtual = "";
+let nomeStlAtual = "";
+
+// =====================================================
+// CENA THREE.JS — SEM STL NA PRÉVIA
+// =====================================================
 
 const scene = new THREE.Scene();
 scene.background = new THREE.Color(0xf3f6f8);
@@ -125,6 +174,61 @@ function criarCilindro(v) {
     return mesh;
 }
 
+function criarEsfera(v) {
+    const raio = v.diametro / 2;
+    const mesh = new THREE.Mesh(
+        new THREE.SphereGeometry(raio, 72, 48),
+        materialPrincipal()
+    );
+    mesh.position.z = raio;
+    return mesh;
+}
+
+function criarCone(v) {
+    const raioBase = v.diametroBase / 2;
+    const raioTopo = Math.max(0, v.diametroTopo) / 2;
+    const mesh = new THREE.Mesh(
+        new THREE.CylinderGeometry(raioTopo, raioBase, v.altura, 96),
+        materialPrincipal()
+    );
+    mesh.rotation.x = Math.PI / 2;
+    mesh.position.z = v.altura / 2;
+    return mesh;
+}
+
+function criarPrisma(v) {
+    const lados = Math.max(3, Math.round(v.lados));
+    const raio = v.diametro / 2;
+
+    // CylinderGeometry nasce com o eixo longitudinal em Y.
+    // Rotacionamos a GEOMETRIA para colocar a base no plano XY e o eixo em Z.
+    // A rotação do polígono também é aplicada à geometria já reorientada.
+    // Isso evita a composição de rotações Euler no Mesh, que inclinava
+    // prismas não circulares em relação ao plano de impressão.
+    const geometry = new THREE.CylinderGeometry(raio, raio, v.altura, lados);
+    geometry.rotateX(Math.PI / 2);
+    geometry.rotateZ(Math.PI / lados);
+
+    const mesh = new THREE.Mesh(geometry, materialPrincipal());
+    mesh.position.z = v.altura / 2;
+    return mesh;
+}
+
+function criarPiramide(v) {
+    const lados = Math.max(3, Math.round(v.lados));
+    const raio = v.diametroBase / 2;
+
+    // Mesma estratégia do prisma: a base permanece paralela ao plano XY,
+    // apoiada em Z=0. A rotação em Z apenas orienta o polígono da base.
+    const geometry = new THREE.CylinderGeometry(0, raio, v.altura, lados);
+    geometry.rotateX(Math.PI / 2);
+    geometry.rotateZ(Math.PI / lados);
+
+    const mesh = new THREE.Mesh(geometry, materialPrincipal());
+    mesh.position.z = v.altura / 2;
+    return mesh;
+}
+
 function criarTubo(v) {
     const externo = Math.max(v.diametroExterno, v.diametroInterno + 0.2) / 2;
     const interno = Math.min(v.diametroInterno, v.diametroExterno - 0.2) / 2;
@@ -142,7 +246,6 @@ function criarTubo(v) {
         curveSegments: 96,
         steps: 1
     });
-
     geometry.center();
 
     const mesh = new THREE.Mesh(geometry, materialPrincipal());
@@ -153,7 +256,6 @@ function criarTubo(v) {
 function criarCaixa(v) {
     const grupo = new THREE.Group();
     const mat = materialPrincipal();
-
     const parede = Math.min(v.parede, v.largura / 2 - 0.1, v.profundidade / 2 - 0.1);
     const fundo = Math.min(v.fundo, v.altura - 0.1);
 
@@ -179,7 +281,6 @@ function criarCaixa(v) {
     grupo.add(paredeDir);
 
     const larguraInternaX = Math.max(0.1, v.largura - 2 * parede);
-
     const paredeFrente = new THREE.Mesh(
         new THREE.BoxGeometry(larguraInternaX, parede, alturaParede),
         mat.clone()
@@ -213,6 +314,10 @@ function atualizarModelo3D() {
 
     switch (tipoAtual) {
         case "cilindro": objetoAtual = criarCilindro(valores); break;
+        case "esfera": objetoAtual = criarEsfera(valores); break;
+        case "cone": objetoAtual = criarCone(valores); break;
+        case "prisma": objetoAtual = criarPrisma(valores); break;
+        case "piramide": objetoAtual = criarPiramide(valores); break;
         case "tubo": objetoAtual = criarTubo(valores); break;
         case "caixa": objetoAtual = criarCaixa(valores); break;
         default: objetoAtual = criarBloco(valores);
@@ -220,27 +325,84 @@ function atualizarModelo3D() {
 
     scene.add(objetoAtual);
     atualizarResumo();
-    atualizarCodigo();
+    atualizarEstadoExportacaoAposEdicao();
 }
 
-function dimensoesExternas() {
-    switch (tipoAtual) {
-        case "cilindro": return [valores.diametro, valores.diametro, valores.altura];
-        case "tubo": return [valores.diametroExterno, valores.diametroExterno, valores.altura];
-        case "caixa": return [valores.largura, valores.profundidade, valores.altura];
-        default: return [valores.largura, valores.profundidade, valores.altura];
+// =====================================================
+// RESUMO / PARÂMETROS
+// =====================================================
+
+function caixaEnvolventePoligonoRegular(lados, diametro) {
+    const n = Math.max(3, Math.round(lados));
+    const r = diametro / 2;
+    const anguloInicial = Math.PI / n;
+    let minX = Infinity;
+    let minY = Infinity;
+    let maxX = -Infinity;
+    let maxY = -Infinity;
+
+    for (let k = 0; k < n; k++) {
+        const a = anguloInicial + (2 * Math.PI * k) / n;
+        const x = r * Math.cos(a);
+        const y = r * Math.sin(a);
+        minX = Math.min(minX, x);
+        maxX = Math.max(maxX, x);
+        minY = Math.min(minY, y);
+        maxY = Math.max(maxY, y);
     }
+
+    return [maxX - minX, maxY - minY];
+}
+
+function dimensoesExternas(tipo = tipoAtual, v = valores) {
+    switch (tipo) {
+        case "cilindro": return [v.diametro, v.diametro, v.altura];
+        case "esfera": return [v.diametro, v.diametro, v.diametro];
+        case "cone": {
+            const d = Math.max(v.diametroBase, v.diametroTopo);
+            return [d, d, v.altura];
+        }
+        case "prisma": {
+            const [x, y] = caixaEnvolventePoligonoRegular(v.lados, v.diametro);
+            return [x, y, v.altura];
+        }
+        case "piramide": {
+            const [x, y] = caixaEnvolventePoligonoRegular(v.lados, v.diametroBase);
+            return [x, y, v.altura];
+        }
+        case "tubo": return [v.diametroExterno, v.diametroExterno, v.altura];
+        case "caixa": return [v.largura, v.profundidade, v.altura];
+        default: return [v.largura, v.profundidade, v.altura];
+    }
+}
+
+function areaPoligonoRegular(lados, raio) {
+    const n = Math.max(3, Math.round(lados));
+    return (n / 2) * raio * raio * Math.sin((2 * Math.PI) / n);
 }
 
 function volumeMm3() {
     if (tipoAtual === "bloco") {
         return valores.largura * valores.profundidade * valores.altura;
     }
-
     if (tipoAtual === "cilindro") {
         return Math.PI * Math.pow(valores.diametro / 2, 2) * valores.altura;
     }
-
+    if (tipoAtual === "esfera") {
+        const r = valores.diametro / 2;
+        return (4 / 3) * Math.PI * r * r * r;
+    }
+    if (tipoAtual === "cone") {
+        const r1 = valores.diametroBase / 2;
+        const r2 = valores.diametroTopo / 2;
+        return (Math.PI * valores.altura / 3) * (r1 * r1 + r1 * r2 + r2 * r2);
+    }
+    if (tipoAtual === "prisma") {
+        return areaPoligonoRegular(valores.lados, valores.diametro / 2) * valores.altura;
+    }
+    if (tipoAtual === "piramide") {
+        return areaPoligonoRegular(valores.lados, valores.diametroBase / 2) * valores.altura / 3;
+    }
     if (tipoAtual === "tubo") {
         const re = valores.diametroExterno / 2;
         const ri = Math.min(valores.diametroInterno, valores.diametroExterno) / 2;
@@ -261,45 +423,15 @@ function atualizarResumo() {
     dom.nomeModeloResumo.textContent = modelos[tipoAtual].nome;
     dom.dimensoesResumo.textContent = `${fmt(x)} × ${fmt(y)} × ${fmt(z)} mm`;
     dom.volumeResumo.textContent = `${(volumeMm3() / 1000).toFixed(1).replace(".", ",")} cm³`;
-}
-
-function gerarScad() {
-    const cabecalho = `// Gerador Paramétrico 3D - NuRIA\n// Versão ${VERSAO}\n// Modelo: ${modelos[tipoAtual].nome}\n\n$fn = 96;\n\n`;
-
-    if (tipoAtual === "bloco") {
-        return cabecalho +
-`largura = ${num(valores.largura)};\nprofundidade = ${num(valores.profundidade)};\naltura = ${num(valores.altura)};\n\ncube([largura, profundidade, altura], center=false);\n`;
-    }
-
-    if (tipoAtual === "cilindro") {
-        return cabecalho +
-`diametro = ${num(valores.diametro)};\naltura = ${num(valores.altura)};\n\ncylinder(h=altura, d=diametro);\n`;
-    }
-
-    if (tipoAtual === "tubo") {
-        return cabecalho +
-`diametro_externo = ${num(valores.diametroExterno)};\ndiametro_interno = ${num(valores.diametroInterno)};\naltura = ${num(valores.altura)};\n\ndifference() {\n    cylinder(h=altura, d=diametro_externo);\n    translate([0, 0, -0.1])\n        cylinder(h=altura + 0.2, d=diametro_interno);\n}\n`;
-    }
-
-    return cabecalho +
-`largura = ${num(valores.largura)};\nprofundidade = ${num(valores.profundidade)};\naltura = ${num(valores.altura)};\nparede = ${num(valores.parede)};\nfundo = ${num(valores.fundo)};\n\nmodule caixa_aberta(l, p, h, e, f) {\n    difference() {\n        cube([l, p, h], center=false);\n        translate([e, e, f])\n            cube([l - 2*e, p - 2*e, h - f + 0.1], center=false);\n    }\n}\n\ncaixa_aberta(largura, profundidade, altura, parede, fundo);\n`;
-}
-
-function atualizarCodigo() {
-    dom.codigoScad.textContent = gerarScad();
-}
-
-function fmt(v) {
-    const n = Math.round(Number(v) * 100) / 100;
-    return Number.isInteger(n) ? String(n) : String(n).replace(".", ",");
-}
-
-function num(v) {
-    const n = Math.round(Number(v) * 1000) / 1000;
-    return Number.isInteger(n) ? String(n) : String(n);
+    dom.nomeArquivoStl.textContent = nomeArquivoStl(tipoAtual, valores);
 }
 
 function normalizarValores() {
+    if ((tipoAtual === "prisma" || tipoAtual === "piramide") && Number.isFinite(valores.lados)) {
+        valores.lados = Math.max(3, Math.min(12, Math.round(valores.lados)));
+        sincronizarControle("lados", valores.lados);
+    }
+
     if (tipoAtual === "tubo" && valores.diametroInterno >= valores.diametroExterno) {
         valores.diametroInterno = Math.max(1, valores.diametroExterno - 0.5);
         sincronizarControle("diametroInterno", valores.diametroInterno);
@@ -308,16 +440,20 @@ function normalizarValores() {
     if (tipoAtual === "caixa") {
         const maxParede = Math.max(0.8, Math.min(valores.largura, valores.profundidade) / 2 - 0.5);
         if (valores.parede > maxParede) {
-            valores.parede = maxParede;
+            valores.parede = arredondarPasso(maxParede, 0.2);
             sincronizarControle("parede", valores.parede);
         }
 
         const maxFundo = Math.max(0.8, valores.altura - 0.5);
         if (valores.fundo > maxFundo) {
-            valores.fundo = maxFundo;
+            valores.fundo = arredondarPasso(maxFundo, 0.2);
             sincronizarControle("fundo", valores.fundo);
         }
     }
+}
+
+function arredondarPasso(valor, passo) {
+    return Math.round(Math.floor(valor / passo) * passo * 1000) / 1000;
 }
 
 function sincronizarControle(id, valor) {
@@ -352,7 +488,7 @@ function montarParametros(restaurar = true) {
                         step="${p.step}"
                         value="${valores[p.id]}"
                     >
-                    <span class="parametro-unidade">mm</span>
+                    <span class="parametro-unidade">${p.unidade || "mm"}</span>
                 </div>
             </div>
             <input
@@ -384,8 +520,356 @@ function montarParametros(restaurar = true) {
         });
     });
 
+    invalidarStl("Ainda não gerado");
     atualizarModelo3D();
     enquadrarCamera();
+}
+
+// =====================================================
+// OPENSCAD SOMENTE NA EXPORTAÇÃO
+// =====================================================
+
+function gerarScad(tipo, v) {
+    const cabecalho = `// Gerador Paramétrico 3D - NuRIA\n// Versão ${VERSAO}\n// STL gerado sob demanda\n\n$fn = 96;\n\n`;
+
+    if (tipo === "bloco") {
+        return cabecalho +
+`largura = ${num(v.largura)};\nprofundidade = ${num(v.profundidade)};\naltura = ${num(v.altura)};\n\ncube([largura, profundidade, altura], center=false);\n`;
+    }
+
+    if (tipo === "cilindro") {
+        return cabecalho +
+`diametro = ${num(v.diametro)};\naltura = ${num(v.altura)};\n\ncylinder(h=altura, d=diametro, center=false);\n`;
+    }
+
+    if (tipo === "esfera") {
+        return cabecalho +
+`diametro = ${num(v.diametro)};\nraio = diametro / 2;\n\ntranslate([0, 0, raio])\n    sphere(d=diametro);\n`;
+    }
+
+    if (tipo === "cone") {
+        return cabecalho +
+`diametro_base = ${num(v.diametroBase)};\ndiametro_topo = ${num(v.diametroTopo)};\naltura = ${num(v.altura)};\n\ncylinder(h=altura, d1=diametro_base, d2=diametro_topo, center=false);\n`;
+    }
+
+    if (tipo === "prisma") {
+        const lados = Math.max(3, Math.round(v.lados));
+        return cabecalho +
+`lados = ${lados};\ndiametro = ${num(v.diametro)};\naltura = ${num(v.altura)};\n\nrotate([0, 0, 180/lados])\n    cylinder(h=altura, d=diametro, $fn=lados, center=false);\n`;
+    }
+
+    if (tipo === "piramide") {
+        const lados = Math.max(3, Math.round(v.lados));
+        return cabecalho +
+`lados = ${lados};\ndiametro_base = ${num(v.diametroBase)};\naltura = ${num(v.altura)};\n\nrotate([0, 0, 180/lados])\n    cylinder(h=altura, d1=diametro_base, d2=0, $fn=lados, center=false);\n`;
+    }
+
+    if (tipo === "tubo") {
+        return cabecalho +
+`diametro_externo = ${num(v.diametroExterno)};\ndiametro_interno = ${num(v.diametroInterno)};\naltura = ${num(v.altura)};\n\ndifference() {\n    cylinder(h=altura, d=diametro_externo, center=false);\n    translate([0, 0, -0.1])\n        cylinder(h=altura + 0.2, d=diametro_interno, center=false);\n}\n`;
+    }
+
+    return cabecalho +
+`largura = ${num(v.largura)};\nprofundidade = ${num(v.profundidade)};\naltura = ${num(v.altura)};\nparede = ${num(v.parede)};\nfundo = ${num(v.fundo)};\n\ndifference() {\n    cube([largura, profundidade, altura], center=false);\n    translate([parede, parede, fundo])\n        cube([largura - 2*parede, profundidade - 2*parede, altura - fundo + 0.1], center=false);\n}\n`;
+}
+
+function encerrarWorkerOpenSCAD() {
+    if (workerOpenSCAD) {
+        workerOpenSCAD.terminate();
+        workerOpenSCAD = null;
+    }
+
+    // Uma instância nova do OpenSCAD será criada na próxima exportação.
+    // Isso evita reutilizar callMain() em um runtime Emscripten já finalizado.
+    workerPronto = false;
+}
+
+function obterWorker() {
+    if (workerOpenSCAD) return workerOpenSCAD;
+
+    workerOpenSCAD = new Worker("openscad-worker.js?v=0.4.2", { type: "module" });
+
+    workerOpenSCAD.addEventListener("message", tratarMensagemWorker);
+    workerOpenSCAD.addEventListener("error", event => {
+        geracaoEmAndamento = false;
+        dom.gerarStl.disabled = false;
+        definirStatus("Erro no motor STL", "erro");
+        dom.statusStl.textContent = "Falha ao carregar OpenSCAD";
+        dom.validacaoStl.textContent = event.message || "Erro inesperado no worker.";
+        encerrarWorkerOpenSCAD();
+    });
+
+    return workerOpenSCAD;
+}
+
+function tratarMensagemWorker(event) {
+    const dados = event.data || {};
+
+    if (dados.type === "engine-status") {
+        if (dados.status === "loading") {
+            workerPronto = false;
+            definirStatus("Carregando exportador STL...", "carregando");
+            dom.statusStl.textContent = "Carregando OpenSCAD...";
+        }
+        else if (dados.status === "ready") {
+            workerPronto = true;
+            definirStatus("Exportador pronto", "ok");
+        }
+        return;
+    }
+
+    if (!solicitacaoAtual || dados.id !== solicitacaoAtual.id) return;
+
+    if (dados.type === "render-status") {
+        definirStatus("Gerando STL...", "carregando");
+        dom.statusStl.textContent = "Calculando geometria...";
+        return;
+    }
+
+    if (dados.type === "render-error") {
+        geracaoEmAndamento = false;
+        dom.gerarStl.disabled = false;
+        dom.baixarStl.disabled = true;
+        stlAtual = null;
+        assinaturaStlAtual = "";
+        definirStatus("Erro ao gerar STL", "erro");
+        dom.statusStl.textContent = "Falha na geração";
+        dom.validacaoStl.textContent = dados.error || "O OpenSCAD não produziu um arquivo STL.";
+        solicitacaoAtual = null;
+        encerrarWorkerOpenSCAD();
+        return;
+    }
+
+    if (dados.type === "render-result") {
+        finalizarGeracaoStl(dados);
+        encerrarWorkerOpenSCAD();
+    }
+}
+
+function solicitarGeracaoStl() {
+    if (geracaoEmAndamento) return;
+
+    const snapshotTipo = tipoAtual;
+    const snapshotValores = { ...valores };
+    const assinatura = criarAssinatura(snapshotTipo, snapshotValores);
+    const id = ++contadorGeracoes;
+
+    solicitacaoAtual = {
+        id,
+        tipo: snapshotTipo,
+        valores: snapshotValores,
+        assinatura,
+        nome: nomeArquivoStl(snapshotTipo, snapshotValores)
+    };
+
+    geracaoEmAndamento = true;
+    stlAtual = null;
+    assinaturaStlAtual = "";
+    dom.gerarStl.disabled = true;
+    dom.baixarStl.disabled = true;
+    dom.statusStl.textContent = workerPronto ? "Iniciando geração..." : "Carregando OpenSCAD...";
+    dom.validacaoStl.textContent = "—";
+    definirStatus(workerPronto ? "Gerando STL..." : "Carregando exportador STL...", "carregando");
+
+    const worker = obterWorker();
+    worker.postMessage({
+        type: "generate-stl",
+        id,
+        code: gerarScad(snapshotTipo, snapshotValores)
+    });
+}
+
+function finalizarGeracaoStl(dados) {
+    geracaoEmAndamento = false;
+    dom.gerarStl.disabled = false;
+
+    const req = solicitacaoAtual;
+    solicitacaoAtual = null;
+    if (!req) return;
+
+    const assinaturaAtual = criarAssinatura(tipoAtual, valores);
+    if (assinaturaAtual !== req.assinatura) {
+        invalidarStl("Modelo alterado após iniciar a geração");
+        definirStatus("Modelo alterado", "carregando");
+        dom.validacaoStl.textContent = "O STL calculado corresponde a valores anteriores. Gere novamente.";
+        return;
+    }
+
+    try {
+        const analise = analisarStlAscii(String(dados.stl || ""));
+        const esperado = dimensoesExternas(req.tipo, req.valores);
+        validarDimensoesStl(analise.dimensoes, esperado);
+
+        stlAtual = String(dados.stl);
+        assinaturaStlAtual = req.assinatura;
+        nomeStlAtual = req.nome;
+        dom.baixarStl.disabled = false;
+        dom.statusStl.textContent = `Pronto · ${formatarTempo(dados.tempoMs)}`;
+        dom.validacaoStl.textContent = `${analise.dimensoes.map(fmt).join(" × ")} mm · ${analise.triangulos.toLocaleString("pt-BR")} triângulos`;
+        definirStatus("STL pronto", "ok");
+    }
+    catch (erro) {
+        stlAtual = null;
+        assinaturaStlAtual = "";
+        dom.baixarStl.disabled = true;
+        dom.statusStl.textContent = "STL rejeitado pela validação";
+        dom.validacaoStl.textContent = erro.message;
+        definirStatus("Erro na validação", "erro");
+    }
+}
+
+function analisarStlAscii(texto) {
+    const rx = /\bvertex\s+([-+0-9.eE]+)\s+([-+0-9.eE]+)\s+([-+0-9.eE]+)/g;
+    const min = [Infinity, Infinity, Infinity];
+    const max = [-Infinity, -Infinity, -Infinity];
+    let vertices = 0;
+    let match;
+
+    while ((match = rx.exec(texto)) !== null) {
+        const p = [Number(match[1]), Number(match[2]), Number(match[3])];
+        if (!p.every(Number.isFinite)) continue;
+        vertices++;
+        for (let i = 0; i < 3; i++) {
+            min[i] = Math.min(min[i], p[i]);
+            max[i] = Math.max(max[i], p[i]);
+        }
+    }
+
+    if (vertices < 3) {
+        throw new Error("O arquivo retornado não contém vértices STL válidos.");
+    }
+
+    const triangulos = (texto.match(/\bfacet\s+normal\b/gi) || []).length;
+    if (triangulos < 1) {
+        throw new Error("O arquivo retornado não contém faces STL válidas.");
+    }
+
+    return {
+        dimensoes: max.map((v, i) => Math.abs(v - min[i])),
+        triangulos
+    };
+}
+
+function validarDimensoesStl(obtidas, esperadas) {
+    for (let i = 0; i < 3; i++) {
+        const tolerancia = Math.max(0.15, Math.abs(esperadas[i]) * 0.005);
+        if (Math.abs(obtidas[i] - esperadas[i]) > tolerancia) {
+            throw new Error(
+                `Dimensão STL inesperada: ${obtidas.map(fmt).join(" × ")} mm; esperado ${esperadas.map(fmt).join(" × ")} mm.`
+            );
+        }
+    }
+}
+
+function atualizarEstadoExportacaoAposEdicao() {
+    dom.nomeArquivoStl.textContent = nomeArquivoStl(tipoAtual, valores);
+
+    if (geracaoEmAndamento) {
+        dom.baixarStl.disabled = true;
+        return;
+    }
+
+    const atual = criarAssinatura(tipoAtual, valores);
+    if (stlAtual && assinaturaStlAtual === atual) {
+        dom.baixarStl.disabled = false;
+        return;
+    }
+
+    if (stlAtual || assinaturaStlAtual) {
+        invalidarStl("Parâmetros alterados — gere novamente");
+    }
+}
+
+function invalidarStl(mensagem = "Ainda não gerado") {
+    stlAtual = null;
+    assinaturaStlAtual = "";
+    nomeStlAtual = "";
+    dom.baixarStl.disabled = true;
+    dom.statusStl.textContent = mensagem;
+    dom.validacaoStl.textContent = "—";
+}
+
+function baixarStlAtual() {
+    if (!stlAtual) return;
+    if (criarAssinatura(tipoAtual, valores) !== assinaturaStlAtual) {
+        invalidarStl("Parâmetros alterados — gere novamente");
+        return;
+    }
+
+    const blob = new Blob([stlAtual], { type: "model/stl" });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement("a");
+    link.href = url;
+    link.download = nomeStlAtual || nomeArquivoStl(tipoAtual, valores);
+    document.body.appendChild(link);
+    link.click();
+    link.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+
+    definirStatus("STL baixado", "ok");
+    setTimeout(() => {
+        if (stlAtual) definirStatus("STL pronto", "ok");
+    }, 1500);
+}
+
+// =====================================================
+// UTILITÁRIOS
+// =====================================================
+
+function fmt(v) {
+    const n = Math.round(Number(v) * 100) / 100;
+    return Number.isInteger(n) ? String(n) : String(n).replace(".", ",");
+}
+
+function num(v) {
+    const n = Math.round(Number(v) * 1000) / 1000;
+    return Number.isInteger(n) ? String(n) : String(n);
+}
+
+function slugNumero(v) {
+    return num(v).replace(".", "p");
+}
+
+function criarAssinatura(tipo, v) {
+    const ordenado = Object.keys(v).sort().map(k => `${k}:${num(v[k])}`).join("|");
+    return `${tipo}|${ordenado}`;
+}
+
+function nomeArquivoStl(tipo, v) {
+    if (tipo === "bloco") {
+        return `bloco_${slugNumero(v.largura)}x${slugNumero(v.profundidade)}x${slugNumero(v.altura)}mm.stl`;
+    }
+    if (tipo === "cilindro") {
+        return `cilindro_d${slugNumero(v.diametro)}_h${slugNumero(v.altura)}mm.stl`;
+    }
+    if (tipo === "esfera") {
+        return `esfera_d${slugNumero(v.diametro)}mm.stl`;
+    }
+    if (tipo === "cone") {
+        return `cone_db${slugNumero(v.diametroBase)}_dt${slugNumero(v.diametroTopo)}_h${slugNumero(v.altura)}mm.stl`;
+    }
+    if (tipo === "prisma") {
+        return `prisma_${Math.round(v.lados)}l_d${slugNumero(v.diametro)}_h${slugNumero(v.altura)}mm.stl`;
+    }
+    if (tipo === "piramide") {
+        return `piramide_${Math.round(v.lados)}l_d${slugNumero(v.diametroBase)}_h${slugNumero(v.altura)}mm.stl`;
+    }
+    if (tipo === "tubo") {
+        return `bucha_de${slugNumero(v.diametroExterno)}_di${slugNumero(v.diametroInterno)}_h${slugNumero(v.altura)}mm.stl`;
+    }
+    return `caixa_${slugNumero(v.largura)}x${slugNumero(v.profundidade)}x${slugNumero(v.altura)}_p${slugNumero(v.parede)}_f${slugNumero(v.fundo)}mm.stl`;
+}
+
+function formatarTempo(ms) {
+    if (!Number.isFinite(ms) || ms <= 0) return "tempo não informado";
+    if (ms < 1000) return `${Math.round(ms)} ms`;
+    return `${(ms / 1000).toFixed(1).replace(".", ",")} s`;
+}
+
+function definirStatus(texto, classe = "ok") {
+    dom.statusApp.textContent = texto;
+    dom.statusApp.classList.remove("ok", "carregando", "erro");
+    dom.statusApp.classList.add(classe);
 }
 
 function enquadrarCamera() {
@@ -408,27 +892,10 @@ function enquadrarCamera() {
     controls.update();
 }
 
-function baixarArquivo(nome, conteudo, tipo) {
-    const blob = new Blob([conteudo], { type: tipo });
-    const url = URL.createObjectURL(blob);
-    const link = document.createElement("a");
-    link.href = url;
-    link.download = nome;
-    document.body.appendChild(link);
-    link.click();
-    link.remove();
-    setTimeout(() => URL.revokeObjectURL(url), 1000);
-}
-
-function nomeArquivo() {
-    return `modelo_${tipoAtual}_nuria.scad`;
-}
-
 function resizeRenderer() {
     const rect = dom.viewport.getBoundingClientRect();
     const w = Math.max(1, Math.round(rect.width));
     const h = Math.max(1, Math.round(rect.height));
-
     renderer.setSize(w, h, false);
     camera.aspect = w / h;
     camera.updateProjectionMatrix();
@@ -440,6 +907,10 @@ function animar() {
     requestAnimationFrame(animar);
 }
 
+// =====================================================
+// EVENTOS / INICIALIZAÇÃO
+// =====================================================
+
 dom.tipoModelo.addEventListener("change", () => {
     tipoAtual = dom.tipoModelo.value;
     montarParametros(true);
@@ -447,17 +918,26 @@ dom.tipoModelo.addEventListener("change", () => {
 
 dom.restaurarPadrao.addEventListener("click", () => montarParametros(true));
 dom.resetCamera.addEventListener("click", enquadrarCamera);
-dom.baixarScad.addEventListener("click", () => {
-    baixarArquivo(nomeArquivo(), gerarScad(), "text/plain;charset=utf-8");
-    dom.statusApp.textContent = ".SCAD gerado";
-    setTimeout(() => dom.statusApp.textContent = "Pronto", 1800);
-});
+dom.gerarStl.addEventListener("click", solicitarGeracaoStl);
+dom.baixarStl.addEventListener("click", baixarStlAtual);
 
 const resizeObserver = new ResizeObserver(resizeRenderer);
 resizeObserver.observe(dom.viewport);
 window.addEventListener("resize", resizeRenderer);
 
 dom.versaoApp.textContent = `v${VERSAO}`;
+dom.tipoModelo.value = tipoAtual;
 montarParametros(true);
 resizeRenderer();
 animar();
+
+// Alguns navegadores restauram o valor de <select> ao voltar/recarregar a página.
+// Se isso ocorrer, sincroniza também a geometria para nunca exibir, por exemplo,
+// "Caixa aberta" no seletor enquanto a prévia ainda mostra um bloco.
+window.addEventListener("pageshow", () => {
+    const tipoSelecionado = modelos[dom.tipoModelo.value] ? dom.tipoModelo.value : "bloco";
+    if (tipoSelecionado !== tipoAtual) {
+        tipoAtual = tipoSelecionado;
+        montarParametros(true);
+    }
+});
