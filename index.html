@@ -15,8 +15,34 @@
         }
     }
     </script>
+    <link rel="stylesheet" href="analytics.css">
+    <script type="module">
+        import { initAnalytics } from "./analytics.js";
+
+        initAnalytics({
+            measurementId: "G-M36REG812P",
+            productionUrl: new URL("https://ubuntumaker-hto.github.io/gerador-3d-parametrico/"),
+            pageTitle: "Gerador Paramétrico 3D - NuRIA",
+            environment: "test",
+            preferenceKey: "ubuntumaker-gerador-3d-parametrico-analytics-v1",
+            cookiePrefix: "um_gerador_3d_parametrico",
+            notice: document.querySelector("#aviso-cookies"),
+            preferences: document.querySelector("#preferencias-cookies"),
+            accept: document.querySelector("#aceitar-cookies"),
+            refuse: document.querySelector("#recusar-cookies"),
+        });
+    </script>
 </head>
 <body>
+
+<section id="aviso-cookies" class="aviso-cookies" aria-label="Cookies de estatísticas" hidden>
+    <p>Com sua autorização, usamos cookies do Google Analytics para medir visitas.</p>
+    <div class="acoes-cookies">
+        <button id="aceitar-cookies" type="button">Aceitar</button>
+        <button id="recusar-cookies" type="button">Recusar</button>
+    </div>
+</section>
+
 <main class="app-shell">
     <header class="cabecalho">
         <div>
@@ -28,7 +54,7 @@
         </div>
         <div class="cabecalho-status">
             <span id="statusApp" class="status-pill ok">Pronto</span>
-            <span id="versaoApp" class="versao">v0.6.0</span>
+            <span id="versaoApp" class="versao">v0.7.0</span>
         </div>
     </header>
 
@@ -132,10 +158,13 @@
 
     <footer class="rodape">
         <span>NuRIA — Núcleo de Pesquisas em Robótica e IA</span>
-        <span>Gerador Paramétrico 3D <strong>v0.6.0</strong></span>
+        <span>Gerador Paramétrico 3D <strong>v0.7.0</strong></span>
     </footer>
 </main>
 
-<script type="module" src="script.js?v=0.6.0"></script>
+<script type="module" src="script.js?v=0.7.0"></script>
+<button id="preferencias-cookies" type="button" aria-controls="aviso-cookies" hidden>
+    Preferências de cookies
+</button>
 </body>
 </html>

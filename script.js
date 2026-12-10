@@ -1,7 +1,7 @@
 import * as THREE from "three";
 import { OrbitControls } from "three/addons/controls/OrbitControls.js";
 
-const VERSAO = "0.6.0";
+const VERSAO = "0.7.0";
 
 const modelos = {
     bloco: {
